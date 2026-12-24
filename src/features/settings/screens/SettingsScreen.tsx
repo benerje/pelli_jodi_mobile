@@ -3,7 +3,6 @@ import {
   Bell,
   ChevronRight,
   Crown,
-  Info,
   LockKeyhole,
   LogOut,
   Monitor,
@@ -12,7 +11,7 @@ import {
   UserRound,
   type LucideIcon,
 } from 'lucide-react-native';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
 import { PJButton } from '@/components/ui/PJButton';
@@ -77,23 +76,14 @@ const SETTINGS_LINKS: Omit<SettingsRowProps, 'showDivider'>[] = [
 ];
 
 export function SettingsScreen() {
-  const theme = useTheme();
   const mode = useThemeStore((state) => state.mode);
   const setMode = useThemeStore((state) => state.setMode);
   const signOut = useSessionStore((state) => state.signOut);
 
-  const confirmSignOut = () => {
-    Alert.alert('Sign out?', 'You can return to the preview from the welcome screen.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Sign out',
-        style: 'destructive',
-        onPress: () => {
-          signOut();
-          router.replace('/welcome');
-        },
-      },
-    ]);
+  const handleSignOut = () => {
+    // Leave immediately; revoking the session continues in the background.
+    router.replace('/welcome');
+    void signOut();
   };
 
   return (
@@ -101,7 +91,7 @@ export function SettingsScreen() {
       <View style={styles.header}>
         <PJText variant="h2">Settings</PJText>
         <PJText variant="body" tone="secondary">
-          Personalise the app and manage your preview experience.
+          Personalise the app and manage your account.
         </PJText>
       </View>
 
@@ -132,22 +122,10 @@ export function SettingsScreen() {
         </PJCard>
       </View>
 
-      <PJCard style={[styles.previewCard, { borderColor: theme.colors.accent }]}>
-        <View style={[styles.infoIcon, { backgroundColor: theme.colors.surfaceElevated }]}>
-          <Info size={layout.iconMd} color={theme.colors.primary} />
-        </View>
-        <View style={styles.flex}>
-          <PJText variant="h4">Preview build</PJText>
-          <PJText variant="body" tone="secondary">
-            PelliJodi is using sample data in this build. No real account exists, and changes stay on this device.
-          </PJText>
-        </View>
-      </PJCard>
-
       <View style={styles.signOutSection}>
-        <PJButton label="Sign out" icon={LogOut} variant="outline" fullWidth onPress={confirmSignOut} />
+        <PJButton label="Sign out" icon={LogOut} variant="outline" fullWidth onPress={handleSignOut} />
         <PJText variant="caption" tone="secondary" align="center">
-          Signing out only exits the local preview session.
+          Signing out ends your session on this device.
         </PJText>
       </View>
     </Screen>
@@ -188,18 +166,6 @@ const styles = StyleSheet.create({
     width: spacing.huge,
     height: spacing.huge,
     borderRadius: radius.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  previewCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.sm,
-  },
-  infoIcon: {
-    width: spacing.huge,
-    height: spacing.huge,
-    borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },

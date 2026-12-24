@@ -14,7 +14,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/layout/Screen';
 import { BrandLogoImage } from '@/components/ui/BrandLogo';
 import { PJEmptyState } from '@/components/ui/PJEmptyState';
-import { PJLoadingIndicator } from '@/components/ui/PJLoadingIndicator';
+import { ProfileCardSkeleton } from '@/components/ui/skeletons';
 import { PJProfileCard } from '@/components/ui/PJProfileCard';
 import { PJSectionHeader } from '@/components/ui/PJSectionHeader';
 import { PJText } from '@/components/ui/PJText';
@@ -79,7 +79,7 @@ export function HomeScreen() {
             <BrandLogoImage width={80} />
           </View>
           <PJText variant="body" tone="secondary">
-            Namaste — here are your latest sample matches.
+            Namaste — here are your latest matches.
           </PJText>
         </View>
         <View style={styles.headerActions}>
@@ -122,7 +122,9 @@ export function HomeScreen() {
       ) : null}
 
       {recommendations.isPending ? (
-        <PJLoadingIndicator message="Finding your recommendations" fill={false} />
+        <View style={styles.recommendations}>
+          <ProfileCardSkeleton count={2} />
+        </View>
       ) : recommendations.isError ? (
         <PJEmptyState
           icon={TriangleAlert}
@@ -136,14 +138,14 @@ export function HomeScreen() {
         <PJEmptyState
           icon={UsersRound}
           title="No recommendations yet"
-          description="Check back soon for more sample profiles in this preview."
+          description="Check back soon for new matches."
           actionLabel="Refresh"
           onAction={handleRetry}
         />
       ) : (
         <View style={styles.recommendations}>
           <View style={styles.section}>
-            <PJSectionHeader title="Today’s match" subtitle="A sample recommendation selected for this preview." />
+            <PJSectionHeader title="Today’s match" subtitle="A recommendation picked for you." />
             <PJProfileCard
               profile={todaysMatch}
               onPress={() => openProfile(todaysMatch)}
@@ -169,7 +171,7 @@ export function HomeScreen() {
               </View>
             ) : (
               <PJText variant="body" tone="secondary">
-                More sample recommendations will appear here.
+                More recommendations will appear here.
               </PJText>
             )}
           </View>

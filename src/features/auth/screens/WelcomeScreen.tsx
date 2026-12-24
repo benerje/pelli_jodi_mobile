@@ -5,7 +5,6 @@ import { StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/layout/Screen';
 import { PJButton } from '@/components/ui/PJButton';
 import { PJText } from '@/components/ui/PJText';
-import { useSessionStore } from '@/store/sessionStore';
 import { spacing, useTheme } from '@/theme';
 
 import { WelcomeHero } from '../components/WelcomeHero';
@@ -36,7 +35,6 @@ const HIGHLIGHTS: readonly Highlight[] = [
 
 export function WelcomeScreen() {
   const theme = useTheme();
-  const enterPreview = useSessionStore((state) => state.enterPreview);
 
   return (
     <Screen scroll>
@@ -51,6 +49,11 @@ export function WelcomeScreen() {
         <PJText variant="bodyLarge" tone="secondary" align="center">
           Trusted profiles, thoughtful matches and compatibility guidance, handled with care for you and your family.
         </PJText>
+      </View>
+
+      <View style={styles.actions}>
+        <PJButton label="Create your profile" fullWidth onPress={() => router.push('/register')} />
+        <PJButton label="I already have an account" variant="outline" fullWidth onPress={() => router.push('/login')} />
       </View>
 
       <View style={styles.highlights}>
@@ -73,23 +76,6 @@ export function WelcomeScreen() {
             </View>
           </View>
         ))}
-      </View>
-
-      <View style={styles.actions}>
-        <PJButton label="Create your profile" fullWidth onPress={() => router.push('/register')} />
-        <PJButton label="I already have an account" variant="outline" fullWidth onPress={() => router.push('/login')} />
-        <PJButton
-          label="Explore the app preview"
-          variant="ghost"
-          fullWidth
-          onPress={() => {
-            enterPreview();
-            router.replace('/(tabs)');
-          }}
-        />
-        <PJText variant="caption" tone="secondary" align="center">
-          Preview uses sample profiles. Account features require the PelliJodi service.
-        </PJText>
       </View>
     </Screen>
   );
@@ -128,7 +114,6 @@ const styles = StyleSheet.create({
   },
   actions: {
     gap: spacing.sm,
-    marginTop: 'auto',
-    paddingTop: spacing.xl,
+    marginTop: spacing.lg,
   },
 });

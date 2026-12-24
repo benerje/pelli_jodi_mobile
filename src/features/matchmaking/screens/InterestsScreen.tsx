@@ -6,7 +6,7 @@ import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/layout/Screen';
 import { PJButton } from '@/components/ui/PJButton';
 import { PJEmptyState } from '@/components/ui/PJEmptyState';
-import { PJLoadingIndicator } from '@/components/ui/PJLoadingIndicator';
+import { RowListSkeleton } from '@/components/ui/skeletons';
 import { PJProfileCard } from '@/components/ui/PJProfileCard';
 import { PJSectionHeader } from '@/components/ui/PJSectionHeader';
 import { PJText } from '@/components/ui/PJText';
@@ -112,7 +112,7 @@ export function InterestsScreen() {
 
       <View style={styles.content}>
         {activeQuery.isPending ? (
-          <PJLoadingIndicator message={`Loading ${selectedTab} profiles`} />
+          <RowListSkeleton rows={4} avatarSize={60} />
         ) : activeQuery.isError ? (
           <View style={styles.state}>
             <PJEmptyState
@@ -138,7 +138,7 @@ export function InterestsScreen() {
                 <PJEmptyState icon={Heart} title={emptyCopy.title} description={emptyCopy.description} />
               </View>
             }
-            renderItem={({ item: profile }) => {
+            renderItem={({ item: profile }: { item: MatchProfile }) => {
               const conversationId = conversationsQuery.data?.find(
                 (conversation) => conversation.profileId === profile.id
               )?.id;

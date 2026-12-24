@@ -11,22 +11,27 @@ import { PJText } from '@/components/ui/PJText';
 import { useSessionStore } from '@/store/sessionStore';
 import { spacing } from '@/theme';
 
-import { useRequestOtp } from '../api';
-import { PreviewNotice } from '../components/PreviewNotice';
+import { useLogin } from '../api';
 import { loginSchema, type LoginFormValues } from '../schemas';
 
 export function LoginScreen() {
-  const enterPreview = useSessionStore((state) => state.enterPreview);
-  const requestOtp = useRequestOtp();
+  const signIn = useSessionStore((state) => state.signIn);
+  const login = useLogin();
   const { control, handleSubmit } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { mobileNumber: '' },
+    defaultValues: { identifier: '', password: '' },
   });
 
-  const onSubmit = handleSubmit(({ mobileNumber }) => {
-    requestOtp.mutate(mobileNumber, {
-      onSuccess: () => router.push({ pathname: '/otp', params: { phone: mobileNumber } }),
-    });
+  const onSubmit = handleSubmit(({ identifier, password }) => {
+    login.mutate(
+      { identifier, password },
+      {
+        onSuccess: (result) => {
+          signIn(identifier, { userId: result.userId, profileComplete: result.profileComplete });
+          router.replace(result.profileId ? '/(tabs)' : '/create-profile');
+        },
+      }
+    );
   });
 
   return (
@@ -34,38 +39,40 @@ export function LoginScreen() {
       <View style={styles.header}>
         <BrandLogoImage width={180} />
         <PJText variant="body" tone="secondary" align="center">
-          Sign in with your mobile number and a one-time verification code
+          Sign in with your email or mobile number and password
         </PJText>
       </View>
 
       <View style={styles.form}>
         <FormTextInput
           control={control}
-          name="mobileNumber"
-          label="Mobile number"
-          placeholder="10-digit mobile number"
-          helperText="Your mobile number is your PelliJodi account ID. No username or password."
-          keyboardType="number-pad"
-          maxLength={10}
-          autoComplete="tel"
-          textContentType="telephoneNumber"
+          name="identifier"
+          label="Email or mobile number"
+          placeholder="you@example.com or 9876543210"
+          helperText="Use the email address or mobile number on your PelliJodi account."
+          autoCapitalize="none"
+          autoComplete="username"
+          textContentType="username"
+          maxLength={254}
         />
-        {requestOtp.isError ? (
+        <FormTextInput
+          control={control}
+          name="password"
+          label="Password"
+          placeholder="Your password"
+          secureTextEntry
+          autoCapitalize="none"
+          autoComplete="password"
+          textContentType="password"
+          maxLength={128}
+        />
+        {login.isError ? (
           <PJText variant="caption" tone="error" accessibilityRole="alert">
-            Could not send the code. Please check your connection and try again.
+            {login.error.message}
           </PJText>
         ) : null}
-        <PJButton label="Continue with OTP" fullWidth loading={requestOtp.isPending} onPress={() => onSubmit()} />
-        <PreviewNotice />
-        <PJButton
-          label="Preview with sample profiles"
-          variant="ghost"
-          fullWidth
-          onPress={() => {
-            enterPreview();
-            router.replace('/(tabs)');
-          }}
-        />
+        <PJButton label="Sign in" fullWidth loading={login.isPending} onPress={() => onSubmit()} />
+        <PJButton label="Forgot password?" variant="ghost" fullWidth onPress={() => router.push('/forgot-password')} />
       </View>
 
       <PJButton label="New to PelliJodi? Create a profile" variant="ghost" fullWidth onPress={() => router.push('/register')} />

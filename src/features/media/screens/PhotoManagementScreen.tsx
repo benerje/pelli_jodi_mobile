@@ -1,13 +1,13 @@
 import * as ImagePicker from 'expo-image-picker';
 import { CircleAlert, Images, LockKeyhole, MoreHorizontal, Plus, Save, Star, Unlock } from 'lucide-react-native';
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
 import { PJBottomSheet } from '@/components/ui/PJBottomSheet';
 import { PJButton } from '@/components/ui/PJButton';
 import { PJEmptyState } from '@/components/ui/PJEmptyState';
-import { PJLoadingIndicator } from '@/components/ui/PJLoadingIndicator';
+import { PhotoGridSkeleton } from '@/components/ui/skeletons';
 import { PJProfileImage } from '@/components/ui/PJProfileImage';
 import { PJText } from '@/components/ui/PJText';
 import { useMyPhotos, useSaveMyPhotos } from '@/services/queries';
@@ -75,6 +75,7 @@ function PhotoTile({ photo, index, width, onActions }: PhotoTileProps) {
 }
 
 export function PhotoManagementScreen() {
+  const theme = useTheme();
   const { width: windowWidth } = useWindowDimensions();
   const { data, error, isError, isLoading, refetch } = useMyPhotos();
   const savePhotos = useSaveMyPhotos();
@@ -94,7 +95,7 @@ export function PhotoManagementScreen() {
   if (isLoading) {
     return (
       <Screen>
-        <PJLoadingIndicator message="Loading your photographs" />
+        <PhotoGridSkeleton />
       </Screen>
     );
   }
@@ -184,7 +185,7 @@ export function PhotoManagementScreen() {
 
       updateDraft([...photos, ...additions]);
       setNotice({
-        message: `${additions.length} photo${additions.length === 1 ? '' : 's'} added locally. Save changes to keep them in this preview.`,
+        message: `${additions.length} photo${additions.length === 1 ? '' : 's'} added. Save changes to upload them to your profile.`,
         tone: 'success',
       });
     } catch (pickerError) {
@@ -202,113 +203,143 @@ export function PhotoManagementScreen() {
     savePhotos.mutate(photos, {
       onSuccess: () => {
         setDraft(null);
-        setNotice({ message: 'Photo changes saved locally on this device.', tone: 'success' });
+        setNotice({ message: 'Photo changes saved to your account.', tone: 'success' });
       },
     });
   };
 
   return (
-    <Screen scroll contentStyle={styles.content}>
-      <View style={styles.header}>
-        <PJText variant="h2">My photographs</PJText>
-        <PJText variant="body" tone="secondary">
-          Choose a main photo and control which photos are private.
-        </PJText>
-      </View>
-
-      <View style={styles.topActions}>
-        <PJButton
-          label="Add photos"
-          icon={Plus}
-          variant="outline"
-          fullWidth
-          loading={isPicking}
-          disabled={savePhotos.isPending}
-          onPress={() => void addPhotos()}
-        />
-        <PJButton
-          label="Save changes"
-          icon={Save}
-          fullWidth
-          loading={savePhotos.isPending}
-          disabled={draft === null || isPicking}
-          onPress={saveChanges}
-        />
-      </View>
-
-      {notice ? (
-        <PJText variant="body" tone={notice.tone} accessibilityLiveRegion="polite">
-          {notice.message}
-        </PJText>
-      ) : null}
-      {savePhotos.error ? (
-        <PJText variant="body" tone="error" accessibilityLiveRegion="polite">
-          {savePhotos.error.message}
-        </PJText>
-      ) : null}
-
-      {photos.length > 0 ? (
-        <View style={[styles.grid, { gap: gridGap }]}>
-          {photos.map((photo, index) => (
-            <PhotoTile
-              key={photo.id}
-              photo={photo}
-              index={index}
-              width={tileWidth}
-              onActions={() => setSelectedPhotoId(photo.id)}
-            />
-          ))}
+    <View style={styles.container}>
+      <Screen scroll contentStyle={styles.content}>
+        <View style={styles.header}>
+          <PJText variant="h2">My photographs</PJText>
+          <PJText variant="body" tone="secondary">
+            Choose a main photo and control which photos are private.
+          </PJText>
         </View>
-      ) : (
-        <PJEmptyState
-          icon={Images}
-          title="No photographs yet"
-          description="Add a few recent photos from your device to complete your preview profile."
-          actionLabel="Add photos"
-          onAction={() => void addPhotos()}
-        />
-      )}
 
-      <PJText variant="caption" tone="secondary">
-        Preview build: uploads to private S3 storage happen once the media service is connected. In this preview, photos
-        stay on the device.
-      </PJText>
+        <View style={styles.topActions}>
+          <PJButton
+            label="Add photos"
+            icon={Plus}
+            variant="outline"
+            fullWidth
+            loading={isPicking}
+            disabled={savePhotos.isPending}
+            onPress={() => void addPhotos()}
+          />
+          <PJButton
+            label="Save changes"
+            icon={Save}
+            fullWidth
+            disabled={draft === null || isPicking || savePhotos.isPending}
+            onPress={saveChanges}
+          />
+        </View>
 
-      <PJBottomSheet visible={selectedPhoto !== undefined} onClose={() => setSelectedPhotoId(null)} title="Photo actions">
-        {selectedPhoto ? (
-          <>
-            <PJText variant="body" tone="secondary">
-              Choose what to do with this photograph, then save your changes.
-            </PJText>
-            <PJButton
-              label={selectedPhoto.isMain ? 'This is the main photo' : 'Set as main photo'}
-              icon={Star}
-              variant={selectedPhoto.isMain ? 'secondary' : 'outline'}
-              disabled={selectedPhoto.isMain}
-              fullWidth
-              onPress={() => setAsMain(selectedPhoto.id)}
-            />
-            <PJButton
-              label={selectedPhoto.isPrivate ? 'Make photo public' : 'Make photo private'}
-              icon={selectedPhoto.isPrivate ? Unlock : LockKeyhole}
-              variant="outline"
-              fullWidth
-              onPress={() => togglePrivacy(selectedPhoto.id)}
-            />
-            <PJButton
-              label="Delete photo"
-              variant="ghost"
-              fullWidth
-              onPress={() => confirmDelete(selectedPhoto)}
-            />
-          </>
+        {notice ? (
+          <PJText variant="body" tone={notice.tone} accessibilityLiveRegion="polite">
+            {notice.message}
+          </PJText>
         ) : null}
-      </PJBottomSheet>
-    </Screen>
+        {savePhotos.error ? (
+          <PJText variant="body" tone="error" accessibilityLiveRegion="polite">
+            {savePhotos.error.message}
+          </PJText>
+        ) : null}
+
+        {photos.length > 0 ? (
+          <View style={[styles.grid, { gap: gridGap }]}>
+            {photos.map((photo, index) => (
+              <PhotoTile
+                key={photo.id}
+                photo={photo}
+                index={index}
+                width={tileWidth}
+                onActions={() => setSelectedPhotoId(photo.id)}
+              />
+            ))}
+          </View>
+        ) : (
+          <PJEmptyState
+            icon={Images}
+            title="No photographs yet"
+            description="Add a few recent photos from your device to complete your profile."
+            actionLabel="Add photos"
+            onAction={() => void addPhotos()}
+          />
+        )}
+
+        <PJText variant="caption" tone="secondary">
+          Photos are uploaded to private storage and reviewed before they appear on your profile.
+        </PJText>
+
+        <PJBottomSheet visible={selectedPhoto !== undefined} onClose={() => setSelectedPhotoId(null)} title="Photo actions">
+          {selectedPhoto ? (
+            <>
+              <PJText variant="body" tone="secondary">
+                Choose what to do with this photograph, then save your changes.
+              </PJText>
+              <PJButton
+                label={selectedPhoto.isMain ? 'This is the main photo' : 'Set as main photo'}
+                icon={Star}
+                variant={selectedPhoto.isMain ? 'secondary' : 'outline'}
+                disabled={selectedPhoto.isMain}
+                fullWidth
+                onPress={() => setAsMain(selectedPhoto.id)}
+              />
+              <PJButton
+                label={selectedPhoto.isPrivate ? 'Make photo public' : 'Make photo private'}
+                icon={selectedPhoto.isPrivate ? Unlock : LockKeyhole}
+                variant="outline"
+                fullWidth
+                onPress={() => togglePrivacy(selectedPhoto.id)}
+              />
+              <PJButton
+                label="Delete photo"
+                variant="ghost"
+                fullWidth
+                onPress={() => confirmDelete(selectedPhoto)}
+              />
+            </>
+          ) : null}
+        </PJBottomSheet>
+      </Screen>
+
+      {savePhotos.isPending ? (
+        <View
+          accessibilityLiveRegion="polite"
+          accessibilityLabel="Uploading photos"
+          style={[
+            styles.uploadingBadge,
+            { backgroundColor: theme.colors.surface, borderColor: theme.colors.border },
+          ]}>
+          <ActivityIndicator size="small" color={theme.colors.primary} />
+          <PJText variant="caption" weight="semibold">
+            Uploading…
+          </PJText>
+        </View>
+      ) : null}
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  uploadingBadge: {
+    position: 'absolute',
+    right: spacing.md,
+    bottom: spacing.xl,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+  },
   content: {
     gap: spacing.md,
   },

@@ -1,7 +1,13 @@
-/**
- * Set EXPO_PUBLIC_API_URL to the deployed Django API (for example https://api.pellijodi.com/api/v1).
- * Until then the app runs in preview mode with local sample data.
- */
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? '';
+import { Platform } from 'react-native';
 
-export const USE_MOCK_DATA = API_URL.length === 0;
+/**
+ * Local FastAPI defaults work for Android emulators and the iOS simulator. On a physical phone,
+ * set EXPO_PUBLIC_API_URL to the computer's LAN address, for example http://192.168.1.4:8000/api/v1.
+ */
+const LOCAL_API_URL = Platform.select({
+  android: 'http://10.0.2.2:8000/api/v1',
+  default: 'http://127.0.0.1:8000/api/v1',
+});
+
+export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? LOCAL_API_URL;
+export const IS_LOCAL_API = /10\.0\.2\.2|127\.0\.0\.1|localhost|192\.168\./.test(API_URL);

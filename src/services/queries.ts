@@ -49,7 +49,30 @@ export function useAcceptInterest() {
 }
 
 export function useToggleShortlist() {
-  return useProfileMutation(endpoints.toggleShortlist);
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: endpoints.toggleShortlist,
+    onMutate: async (id: string) => {
+      await queryClient.cancelQueries({ queryKey: PROFILE_KEY });
+      const flip = <T extends MatchProfile | undefined>(profile: T): T =>
+        profile && !Array.isArray(profile) && profile.id === id
+          ? ({ ...profile, shortlisted: !profile.shortlisted } as T)
+          : profile;
+      queryClient.setQueriesData<MatchProfile[]>({ queryKey: PROFILE_KEY }, (old) =>
+        Array.isArray(old) ? old.map((profile) => (profile.id === id ? { ...profile, shortlisted: !profile.shortlisted } : profile)) : old
+      );
+      queryClient.setQueryData<MatchProfile[]>(['shortlist'], (old) =>
+        old ? old.map((profile) => (profile.id === id ? { ...profile, shortlisted: !profile.shortlisted } : profile)) : old
+      );
+      queryClient.setQueriesData<MatchProfile>({ queryKey: [...PROFILE_KEY, 'detail'] }, flip);
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: PROFILE_KEY });
+      queryClient.invalidateQueries({ queryKey: ['interests'] });
+      queryClient.invalidateQueries({ queryKey: ['shortlist'] });
+    },
+  });
 }
 
 export function useConversations() {
@@ -93,6 +116,15 @@ export function useMyProfile() {
   return useQuery({ queryKey: ['my-profile'], queryFn: endpoints.getMyProfile });
 }
 
+export function useCreateMyProfile() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: { fullName: string; gender: string; profileFor: string }) => endpoints.createMyProfile(input),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['my-profile'] }),
+  });
+}
+
 export function useUpdateMyProfile() {
   const queryClient = useQueryClient();
 
@@ -110,7 +142,20 @@ export function useSaveMyPhotos() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (photos: ProfilePhoto[]) => endpoints.saveMyPhotos(photos),
+    mutationFn: (photos: ProfilePhoto[]) =>
+      endpoints.saveMyPhotos(photos, queryClient.getQueryData<ProfilePhoto[]>(['my-photos']) ?? []),
     onSuccess: (photos) => queryClient.setQueryData(['my-photos'], photos),
   });
+}
+
+export function useSubscriptionPlans() {
+  return useQuery({ queryKey: ['subscription', 'plans'], queryFn: endpoints.getSubscriptionPlans });
+}
+
+export function useMySubscription() {
+  return useQuery({ queryKey: ['subscription', 'me'], queryFn: endpoints.getMySubscription });
+}
+
+export function usePaymentHistory() {
+  return useQuery({ queryKey: ['subscription', 'payments'], queryFn: endpoints.getPaymentHistory });
 }

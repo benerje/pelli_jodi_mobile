@@ -21,7 +21,8 @@ import { Screen } from '@/components/layout/Screen';
 import { PJCard } from '@/components/ui/PJCard';
 import { PJEmptyState } from '@/components/ui/PJEmptyState';
 import { PJInterestButton } from '@/components/ui/PJInterestButton';
-import { PJLoadingIndicator } from '@/components/ui/PJLoadingIndicator';
+import { PJSkeleton } from '@/components/ui/PJSkeleton';
+import { DetailRowsSkeleton } from '@/components/ui/skeletons';
 import { PJProfileImage } from '@/components/ui/PJProfileImage';
 import { PJSectionHeader } from '@/components/ui/PJSectionHeader';
 import { PJText } from '@/components/ui/PJText';
@@ -60,7 +61,12 @@ export function ProfileDetailsScreen() {
   if (profileQuery.isPending) {
     return (
       <Screen edges={['left', 'right', 'bottom']}>
-        <PJLoadingIndicator message="Loading profile" />
+        <View style={styles.content}>
+          <PJSkeleton height={420} borderRadius={radius.card} />
+          <PJSkeleton width="55%" height={26} />
+          <PJSkeleton width="35%" height={14} />
+          <DetailRowsSkeleton rows={5} />
+        </View>
       </Screen>
     );
   }
@@ -72,7 +78,7 @@ export function ProfileDetailsScreen() {
           icon={TriangleAlert}
           tone="error"
           title="We couldn’t load this profile"
-          description="The sample profile may be unavailable. Please try again."
+          description="This profile may be unavailable. Please try again."
           actionLabel="Try again"
           onAction={handleRetry}
         />
@@ -161,10 +167,6 @@ export function ProfileDetailsScreen() {
               <PJText variant="bodyLarge">{profile.introduction}</PJText>
             </PJCard>
           </View>
-
-          <PJText variant="caption" tone="secondary" align="center">
-            Sample profile shown for the PelliJodi app preview.
-          </PJText>
         </ScrollView>
 
         <View

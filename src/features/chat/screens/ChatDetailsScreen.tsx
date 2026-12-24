@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Screen } from '@/components/layout/Screen';
 import { PJEmptyState } from '@/components/ui/PJEmptyState';
-import { PJLoadingIndicator } from '@/components/ui/PJLoadingIndicator';
+import { MessageThreadSkeleton } from '@/components/ui/skeletons';
 import { PJText } from '@/components/ui/PJText';
 import { PJTextInput } from '@/components/ui/PJTextInput';
 import { useMessages, useSendMessage } from '@/services/queries';
@@ -53,7 +53,7 @@ export function ChatDetailsScreen() {
             />
           </View>
         ) : messagesQuery.isPending ? (
-          <PJLoadingIndicator message="Loading messages" />
+          <MessageThreadSkeleton />
         ) : messagesQuery.isError ? (
           <View style={styles.state}>
             <PJEmptyState
@@ -72,21 +72,16 @@ export function ChatDetailsScreen() {
             ref={listRef}
             data={messages}
             keyExtractor={(message) => message.id}
-            renderItem={({ item }) => <MessageBubble message={item} />}
+            renderItem={({ item }: { item: ChatMessage }) => <MessageBubble message={item} />}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={[styles.messagesContent, messages.length === 0 ? styles.emptyListContent : null]}
-            ListHeaderComponent={
-              <PJText variant="caption" tone="secondary" align="center" style={styles.previewCaption}>
-                Preview: messages are stored locally on this device only
-              </PJText>
-            }
             ListEmptyComponent={
               <View style={styles.state}>
                 <PJEmptyState
                   icon={MessageCircle}
                   title="No messages yet"
-                  description="Send a message to begin this local preview conversation."
+                  description="Send a message to start the conversation."
                 />
               </View>
             }
@@ -197,9 +192,6 @@ const styles = StyleSheet.create({
   },
   emptyListContent: {
     flexGrow: 1,
-  },
-  previewCaption: {
-    marginBottom: spacing.md,
   },
   messageContainer: {
     flexDirection: 'row',

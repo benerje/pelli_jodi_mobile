@@ -9,7 +9,7 @@ import { FormTextInput } from '@/components/forms/FormTextInput';
 import { Screen } from '@/components/layout/Screen';
 import { PJButton } from '@/components/ui/PJButton';
 import { PJEmptyState } from '@/components/ui/PJEmptyState';
-import { PJLoadingIndicator } from '@/components/ui/PJLoadingIndicator';
+import { FormSkeleton } from '@/components/ui/skeletons';
 import { PJText } from '@/components/ui/PJText';
 import { useMyProfile, useUpdateMyProfile } from '@/services/queries';
 import { spacing } from '@/theme';
@@ -78,8 +78,8 @@ export function EditProfileScreen() {
 
   if (isLoading) {
     return (
-      <Screen>
-        <PJLoadingIndicator message="Loading your profile details" />
+      <Screen scroll contentStyle={styles.content}>
+        <FormSkeleton rows={5} />
       </Screen>
     );
   }
@@ -105,7 +105,7 @@ export function EditProfileScreen() {
         <PJEmptyState
           icon={UserRound}
           title="No profile to edit"
-          description="Profile details are not available in this preview."
+          description="Create your profile first, then you can edit your details."
           actionLabel="Retry"
           onAction={() => void refetch()}
         />
@@ -171,10 +171,6 @@ export function EditProfileScreen() {
       <FormTextInput control={control} name="height" label="Height" placeholder={`5'11\"`} maxLength={30} />
       <FormTextInput control={control} name="maritalStatus" label="Marital status" maxLength={60} />
 
-      <PJText variant="caption" tone="secondary">
-        Preview build: changes are saved locally on this device and are not sent to a PelliJodi account.
-      </PJText>
-
       {updateProfile.error ? (
         <PJText variant="body" tone="error" accessibilityLiveRegion="polite">
           {updateProfile.error.message}
@@ -182,7 +178,7 @@ export function EditProfileScreen() {
       ) : null}
       {saved ? (
         <PJText variant="body" tone="success" accessibilityLiveRegion="polite">
-          Profile saved locally. Returning to your profile…
+          Profile saved. Returning to your profile…
         </PJText>
       ) : null}
 

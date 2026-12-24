@@ -1,29 +1,68 @@
-/**
- * DEMO AUTHENTICATION — not real OTP verification.
- *
- * No SMS is sent and no server is contacted. The fixed demo code below signs the user in locally
- * so the full phone + OTP journey can be exercised before the accounts API exists.
- * Replace both functions with `apiClient` calls (and delete DEMO_OTP) when Django is available.
- */
-export const DEMO_OTP = '123456';
+import { apiClient } from './client';
+import { clearTokens, getRefreshToken, saveTokens } from '@/services/storage/tokenStorage';
 
-const DEMO_DELAY_MS = 600;
+export type AuthUser = { id: string; mobile_number: string | null; email: string | null };
 
-function wait(): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, DEMO_DELAY_MS));
+export type AuthResult = {
+  userId: string;
+  isNewUser: boolean;
+  profileComplete: boolean;
+  profileId: string | null;
+  user: AuthUser;
+};
+
+export type RegisterInput = { fullName: string; email: string; mobileNumber?: string; password: string };
+export type LoginInput = { identifier: string; password: string };
+export type PasswordResetRequest = { expiresIn: number; resendIn: number; message: string };
+
+async function submitCredentials(path: '/auth/register/' | '/auth/login/', body: Record<string, unknown>): Promise<AuthResult> {
+  const response = await apiClient.post(path, { ...body, platform: 'android' });
+  const data = response.data.data;
+  await saveTokens({ accessToken: data.access, refreshToken: data.refresh });
+  return {
+    userId: data.user.id,
+    isNewUser: data.is_new_user,
+    profileComplete: data.profile?.status === 'active',
+    profileId: data.profile?.id ?? null,
+    user: data.user,
+  };
 }
 
-export async function requestOtp(mobileNumber: string): Promise<{ mobileNumber: string }> {
-  await wait();
-  return { mobileNumber };
+export function register(input: RegisterInput): Promise<AuthResult> {
+  return submitCredentials('/auth/register/', {
+    full_name: input.fullName,
+    email: input.email,
+    mobile_number: input.mobileNumber || undefined,
+    password: input.password,
+  });
 }
 
-export async function verifyOtp(mobileNumber: string, code: string): Promise<{ mobileNumber: string }> {
-  await wait();
+export function login(input: LoginInput): Promise<AuthResult> {
+  return submitCredentials('/auth/login/', { identifier: input.identifier, password: input.password });
+}
 
-  if (code !== DEMO_OTP) {
-    throw new Error('Incorrect code. Please check and try again.');
+export function forgotPassword(identifier: string): Promise<PasswordResetRequest> {
+  return apiClient.post('/auth/forgot-password/', { identifier }).then((response) => ({
+    expiresIn: response.data.data.expires_in,
+    resendIn: response.data.data.resend_in,
+    message: response.data.data.message,
+  }));
+}
+
+export function resetPassword(identifier: string, code: string, newPassword: string): Promise<void> {
+  return apiClient
+    .post('/auth/reset-password/', { identifier, code, new_password: newPassword })
+    .then(() => undefined);
+}
+
+export async function logout(): Promise<void> {
+  const refreshToken = await getRefreshToken();
+  if (refreshToken) {
+    try {
+      await apiClient.post('/auth/logout/', { refresh: refreshToken });
+    } catch {
+      // Local sign-out still proceeds if the server is unreachable or the token is already revoked.
+    }
   }
-
-  return { mobileNumber };
+  await clearTokens();
 }

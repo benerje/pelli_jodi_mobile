@@ -5,7 +5,7 @@ import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/layout/Screen';
 import { PJAvatar } from '@/components/ui/PJAvatar';
 import { PJEmptyState } from '@/components/ui/PJEmptyState';
-import { PJLoadingIndicator } from '@/components/ui/PJLoadingIndicator';
+import { RowListSkeleton } from '@/components/ui/skeletons';
 import { PJSectionHeader } from '@/components/ui/PJSectionHeader';
 import { PJText } from '@/components/ui/PJText';
 import { useConversations } from '@/services/queries';
@@ -39,7 +39,7 @@ export function ChatListScreen() {
 
       <View style={styles.content}>
         {conversationsQuery.isPending ? (
-          <PJLoadingIndicator message="Loading conversations" />
+          <RowListSkeleton rows={5} />
         ) : conversationsQuery.isError ? (
           <View style={styles.state}>
             <PJEmptyState
@@ -68,14 +68,10 @@ export function ChatListScreen() {
                 />
               </View>
             }
-            renderItem={({ item }) => <ConversationRow conversation={item} />}
+            renderItem={({ item }: { item: Conversation }) => <ConversationRow conversation={item} />}
           />
         )}
       </View>
-
-      <PJText variant="caption" tone="secondary" align="center" style={styles.previewCaption}>
-        Preview: messages are stored locally on this device only
-      </PJText>
     </Screen>
   );
 }
@@ -205,8 +201,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  previewCaption: {
-    paddingTop: spacing.xs,
   },
 });

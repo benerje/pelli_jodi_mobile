@@ -4,7 +4,7 @@ import { FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/layout/Screen';
 import { PJEmptyState } from '@/components/ui/PJEmptyState';
-import { PJLoadingIndicator } from '@/components/ui/PJLoadingIndicator';
+import { ProfileCardSkeleton } from '@/components/ui/skeletons';
 import { PJProfileCard } from '@/components/ui/PJProfileCard';
 import { PJText } from '@/components/ui/PJText';
 import { useAcceptInterest, useRecommendations, useSendInterest, useToggleShortlist } from '@/services/queries';
@@ -48,7 +48,7 @@ export function DiscoverScreen() {
   };
 
   const emptyState = recommendations.isPending ? (
-    <PJLoadingIndicator message="Loading sample profiles" fill={false} />
+    <ProfileCardSkeleton />
   ) : recommendations.isError ? (
     <PJEmptyState
       icon={TriangleAlert}
@@ -62,7 +62,7 @@ export function DiscoverScreen() {
     <PJEmptyState
       icon={UsersRound}
       title="No profiles to discover"
-      description="New sample recommendations will appear here when they are available."
+      description="New recommendations will appear here when they are available."
       actionLabel="Refresh"
       onAction={handleRefresh}
     />
@@ -73,7 +73,7 @@ export function DiscoverScreen() {
       <FlatList
         data={profiles}
         keyExtractor={(profile) => profile.id}
-        renderItem={({ item: profile }) => (
+        renderItem={({ item: profile }: { item: MatchProfile }) => (
           <PJProfileCard
             profile={profile}
             onPress={() => router.push({ pathname: '/profile/[id]', params: { id: profile.id } })}
@@ -85,7 +85,7 @@ export function DiscoverScreen() {
         ListHeaderComponent={
           <View style={styles.header}>
             <PJText variant="body" tone="secondary">
-              Explore thoughtful sample recommendations, one profile at a time.
+              Explore thoughtful recommendations, one profile at a time.
             </PJText>
             {hasActionError ? (
               <PJText variant="caption" tone="error">

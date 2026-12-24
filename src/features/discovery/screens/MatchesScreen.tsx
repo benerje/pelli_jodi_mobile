@@ -6,7 +6,7 @@ import { FlatList, RefreshControl, ScrollView, StyleSheet, View } from 'react-na
 import { Screen } from '@/components/layout/Screen';
 import { PJEmptyState } from '@/components/ui/PJEmptyState';
 import { PJFilterChip } from '@/components/ui/PJFilterChip';
-import { PJLoadingIndicator } from '@/components/ui/PJLoadingIndicator';
+import { ProfileCardSkeleton } from '@/components/ui/skeletons';
 import { PJProfileCard } from '@/components/ui/PJProfileCard';
 import { PJText } from '@/components/ui/PJText';
 import { useAcceptInterest, useRecommendations, useSendInterest, useToggleShortlist } from '@/services/queries';
@@ -84,7 +84,7 @@ export function MatchesScreen() {
   );
 
   if (recommendations.isPending) {
-    emptyState = <PJLoadingIndicator message="Finding your matches" fill={false} />;
+    emptyState = <ProfileCardSkeleton count={2} />;
   } else if (recommendations.isError) {
     emptyState = (
       <PJEmptyState
@@ -113,7 +113,7 @@ export function MatchesScreen() {
       <FlatList
         data={profiles}
         keyExtractor={(profile) => profile.id}
-        renderItem={({ item: profile }) => (
+        renderItem={({ item: profile }: { item: MatchProfile }) => (
           <PJProfileCard
             profile={profile}
             compact={false}
@@ -130,7 +130,7 @@ export function MatchesScreen() {
                 Your matches
               </PJText>
               <PJText variant="body" tone="secondary">
-                Sample recommendations shaped by your partner preferences.
+                Recommendations shaped by your partner preferences.
               </PJText>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>

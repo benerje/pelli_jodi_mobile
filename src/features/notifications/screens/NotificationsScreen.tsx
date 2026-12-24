@@ -4,7 +4,7 @@ import { FlatList, StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/layout/Screen';
 import { PJCard } from '@/components/ui/PJCard';
 import { PJEmptyState } from '@/components/ui/PJEmptyState';
-import { PJLoadingIndicator } from '@/components/ui/PJLoadingIndicator';
+import { RowListSkeleton } from '@/components/ui/skeletons';
 import { PJSectionHeader } from '@/components/ui/PJSectionHeader';
 import { PJText } from '@/components/ui/PJText';
 import { useMarkNotificationsRead, useNotifications } from '@/services/queries';
@@ -92,8 +92,8 @@ export function NotificationsScreen() {
 
   if (isLoading) {
     return (
-      <Screen>
-        <PJLoadingIndicator message="Loading notifications" />
+      <Screen contentStyle={styles.listContent}>
+        <RowListSkeleton rows={5} avatarSize={40} />
       </Screen>
     );
   }
@@ -141,7 +141,7 @@ export function NotificationsScreen() {
       <FlatList
         data={notifications ?? []}
         keyExtractor={(notification) => notification.id}
-        renderItem={({ item }) => <NotificationRow notification={item} />}
+        renderItem={({ item }: { item: AppNotification }) => <NotificationRow notification={item} />}
         contentContainerStyle={[styles.listContent, notifications?.length ? null : styles.emptyListContent]}
         showsVerticalScrollIndicator={false}
         ListEmptyComponent={
@@ -153,7 +153,7 @@ export function NotificationsScreen() {
         }
         ListFooterComponent={
           <PJText variant="caption" tone="secondary">
-            Preview build: push notifications require device registration once the notifications service is connected.
+            Push notifications are not enabled in this build. New interests, messages and photo requests appear here.
           </PJText>
         }
       />

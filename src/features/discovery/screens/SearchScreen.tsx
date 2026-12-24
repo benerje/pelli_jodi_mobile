@@ -8,7 +8,7 @@ import { PJBottomSheet } from '@/components/ui/PJBottomSheet';
 import { PJButton } from '@/components/ui/PJButton';
 import { PJEmptyState } from '@/components/ui/PJEmptyState';
 import { PJFilterChip } from '@/components/ui/PJFilterChip';
-import { PJLoadingIndicator } from '@/components/ui/PJLoadingIndicator';
+import { ProfileCardSkeleton } from '@/components/ui/skeletons';
 import { PJProfileCard } from '@/components/ui/PJProfileCard';
 import { PJText } from '@/components/ui/PJText';
 import { PJTextInput } from '@/components/ui/PJTextInput';
@@ -109,7 +109,7 @@ export function SearchScreen() {
   };
 
   const emptyState = searchResults.isPending ? (
-    <PJLoadingIndicator message="Searching sample profiles" fill={false} />
+    <ProfileCardSkeleton count={2} />
   ) : searchResults.isError ? (
     <PJEmptyState
       icon={TriangleAlert}
@@ -134,7 +134,7 @@ export function SearchScreen() {
       <FlatList
         data={profiles}
         keyExtractor={(profile) => profile.id}
-        renderItem={({ item: profile }) => (
+        renderItem={({ item: profile }: { item: MatchProfile }) => (
           <PJProfileCard
             profile={profile}
             compact
@@ -147,7 +147,7 @@ export function SearchScreen() {
         ListHeaderComponent={
           <View style={styles.header}>
             <PJText variant="body" tone="secondary">
-              Search fictional sample profiles by name, city, education or profession.
+              Search profiles by name, city, education or profession.
             </PJText>
             <PJTextInput
               label="Search profiles"

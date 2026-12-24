@@ -28,3 +28,12 @@ export const editProfileSchema = z.object({
 });
 
 export type EditProfileFormValues = z.infer<typeof editProfileSchema>;
+
+/** Minimal fields the backend requires to create a profile for an already-authenticated user. */
+export const profileSetupSchema = z.object({
+  fullName: z.string().trim().min(3, 'Enter your full name').max(60, 'Full name is too long'),
+  gender: z.enum(['male', 'female'], { message: 'Select a gender' }),
+  profileFor: z.enum(['self', 'son', 'daughter', 'sibling', 'relative'], { message: 'Select who this profile is for' }),
+});
+
+export type ProfileSetupFormValues = z.infer<typeof profileSetupSchema>;

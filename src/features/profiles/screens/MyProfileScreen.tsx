@@ -24,7 +24,8 @@ import { Screen } from '@/components/layout/Screen';
 import { PJAvatar } from '@/components/ui/PJAvatar';
 import { PJCard } from '@/components/ui/PJCard';
 import { PJEmptyState } from '@/components/ui/PJEmptyState';
-import { PJLoadingIndicator } from '@/components/ui/PJLoadingIndicator';
+import { DetailRowsSkeleton, ProfileHeaderSkeleton } from '@/components/ui/skeletons';
+import { PJSkeleton } from '@/components/ui/PJSkeleton';
 import { PJSectionHeader } from '@/components/ui/PJSectionHeader';
 import { PJText } from '@/components/ui/PJText';
 import { useMyProfile } from '@/services/queries';
@@ -102,13 +103,19 @@ export function MyProfileScreen() {
 
   if (isLoading) {
     return (
-      <Screen>
-        <PJLoadingIndicator message="Loading your profile" />
+      <Screen contentStyle={styles.skeletonContent}>
+        <View style={styles.titleBlock}>
+          <PJSkeleton width="40%" height={28} />
+          <PJSkeleton width="70%" height={14} />
+        </View>
+        <ProfileHeaderSkeleton />
+        <DetailRowsSkeleton rows={5} />
       </Screen>
     );
   }
 
   if (isError) {
+    const missingProfile = /not been created|profile_not_found/i.test(error?.message ?? '');
     return (
       <Screen>
         <PJEmptyState
@@ -116,8 +123,8 @@ export function MyProfileScreen() {
           tone="error"
           title="We couldn't load your profile"
           description={error?.message ?? 'Please try again.'}
-          actionLabel="Retry"
-          onAction={() => void refetch()}
+          actionLabel={missingProfile ? 'Create your profile' : 'Retry'}
+          onAction={() => (missingProfile ? router.push('/create-profile') : void refetch())}
         />
       </Screen>
     );
@@ -228,6 +235,9 @@ export function MyProfileScreen() {
 
 const styles = StyleSheet.create({
   content: {
+    gap: spacing.xl,
+  },
+  skeletonContent: {
     gap: spacing.xl,
   },
   titleBlock: {

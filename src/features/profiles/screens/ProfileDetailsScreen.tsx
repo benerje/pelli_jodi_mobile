@@ -120,12 +120,12 @@ export function ProfileDetailsScreen() {
   };
 
   return (
-    <Screen flush edges={['left', 'right']}>
-      <View style={styles.container}>
-        <ScrollView
-          contentContainerStyle={styles.content}
-          showsVerticalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled">
+    <View style={[styles.root, { backgroundColor: theme.colors.background, paddingLeft: insets.left, paddingRight: insets.right }]}>
+      <ScrollView
+        style={styles.flex}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled">
           <PJProfileImage
             uri={profile.photoUrl}
             locked={profile.photosPrivate}
@@ -215,7 +215,6 @@ export function ProfileDetailsScreen() {
           </View>
         </View>
       </View>
-    </Screen>
   );
 }
 
@@ -236,6 +235,9 @@ function ProfileMetaRow({ icon: Icon, label, value }: { icon: LucideIcon; label:
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   container: {
     flex: 1,
   },
@@ -283,6 +285,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: layout.screenPadding,
     paddingTop: spacing.sm,
     borderTopWidth: 1,
+    flexShrink: 0,
   },
   actions: {
     flexDirection: 'row',

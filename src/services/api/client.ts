@@ -19,10 +19,45 @@ apiClient.interceptors.request.use(async (config) => {
   return config;
 });
 
-type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean };
+type RetryConfig = InternalAxiosRequestConfig & { _retry?: boolean; _cpuRetryCount?: number };
+
+/** Cloudflare returns this HTML page when a Worker invocation exceeds its CPU allowance. */
+const CPU_LIMIT_PATTERN = /Worker exceeded (?:resource limits|CPU time limit)|Error 1102/i;
+const CPU_RETRY_BASE_DELAY_MS = 500;
+const CPU_RETRY_MAX_RETRIES = 2;
+const TEMPORARY_BUSY_MESSAGE = 'PelliJodi is temporarily busy. Please try again in a moment.';
+
+function isWorkerCpuLimitResponse(response: AxiosError['response']): boolean {
+  if (response?.status !== 503) return false;
+  const data: unknown = response.data;
+  return typeof data === 'string' && CPU_LIMIT_PATTERN.test(data);
+}
+
+function cpuRetryDelayMs(attempt: number, response: NonNullable<AxiosError['response']>): number {
+  const retryAfterHeader = response.headers?.['retry-after'];
+  const retryAfterSeconds = Number(retryAfterHeader);
+  if (Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0) {
+    return Math.min(retryAfterSeconds * 1000, 5000);
+  }
+  return CPU_RETRY_BASE_DELAY_MS * 2 ** attempt;
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 function errorMessage(error: AxiosError): string {
-  const payload = error.response?.data as { error?: { message?: string } } | undefined;
+  if (isWorkerCpuLimitResponse(error.response)) {
+    return TEMPORARY_BUSY_MESSAGE;
+  }
+  const payload = error.response?.data as { error?: { code?: string; message?: string } } | undefined;
+  if (
+    error.response?.status === 401 &&
+    (error.config?.url ?? '').includes('/auth/login/') &&
+    payload?.error?.code === 'not_authenticated'
+  ) {
+    return 'Wrong password. Please try again.';
+  }
   if (payload?.error?.message) return payload.error.message;
   if (error.code === 'ERR_NETWORK') {
     return 'Cannot reach the PelliJodi server. Check that the backend is running and try again.';
@@ -35,11 +70,22 @@ apiClient.interceptors.response.use(
   async (error: AxiosError) => {
     const original = error.config as RetryConfig | undefined;
     const url = original?.url ?? '';
+
+    if (original && isWorkerCpuLimitResponse(error.response)) {
+      const retryCount = original._cpuRetryCount ?? 0;
+      if (retryCount < CPU_RETRY_MAX_RETRIES) {
+        original._cpuRetryCount = retryCount + 1;
+        await sleep(cpuRetryDelayMs(retryCount, error.response!));
+        return apiClient(original);
+      }
+    }
+
     const canRefresh =
       error.response?.status === 401 &&
       original &&
       !original._retry &&
       !url.includes('/auth/refresh/') &&
+      !url.includes('/auth/login/') &&
       !url.includes('/auth/send-otp/') &&
       !url.includes('/auth/verify-otp/');
 
@@ -53,7 +99,11 @@ apiClient.interceptors.response.use(
           await saveTokens({ accessToken: tokens.access, refreshToken: tokens.refresh });
           original.headers.Authorization = `Bearer ${tokens.access}`;
           return apiClient(original);
-        } catch {
+        } catch (refreshError) {
+          // A busy Worker is transient: keep the stored session so the next request can refresh.
+          if (refreshError instanceof Error && refreshError.message === TEMPORARY_BUSY_MESSAGE) {
+            return Promise.reject(refreshError);
+          }
           await clearTokens();
           useSessionStore.getState().clearLocalSession();
         }

@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Bookmark, GraduationCap, MapPin, Briefcase } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -9,6 +10,7 @@ import { PJInterestButton } from './PJInterestButton';
 import { PJProfileImage } from './PJProfileImage';
 import { PJText } from './PJText';
 import { PJVerifiedBadge } from './PJVerifiedBadge';
+import { CoBrand } from '@/features/partner/components/BusinessIdentity';
 
 export type PJProfileCardProps = {
   profile: MatchProfile;
@@ -68,6 +70,14 @@ export function PJProfileCard({ profile, onPress, onInterestPress, onShortlistPr
             <PJText variant="caption" tone="secondary" numberOfLines={1}>
               {profile.occupation}
             </PJText>
+            {profile.business ? (
+              <CoBrand
+                name={profile.business.name}
+                logoUrl={profile.business.logoUrl}
+                size={14}
+                onPress={() => router.push({ pathname: '/businesses/[businessId]', params: { businessId: profile.business!.id } })}
+              />
+            ) : null}
           </View>
           {shortlistButton}
         </Pressable>
@@ -93,6 +103,15 @@ export function PJProfileCard({ profile, onPress, onInterestPress, onShortlistPr
           <MetaRow icon={GraduationCap} text={profile.education} />
           <MetaRow icon={Briefcase} text={profile.occupation} />
         </View>
+
+        {profile.business ? (
+          <CoBrand
+            name={profile.business.name}
+            logoUrl={profile.business.logoUrl}
+            size={16}
+            onPress={() => router.push({ pathname: '/businesses/[businessId]', params: { businessId: profile.business!.id } })}
+          />
+        ) : null}
 
         <PJText variant="body" tone="secondary" numberOfLines={2}>
           {profile.introduction}

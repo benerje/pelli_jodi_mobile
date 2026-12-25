@@ -40,6 +40,7 @@ type ApiProfile = {
   about?: string;
   photos?: ApiPhoto[];
   income_range?: { min: number | null; max: number | null; currency: string } | null;
+  business?: { id: string; business_name: string; logo_url: string; verified: boolean } | null;
 };
 
 type ApiInterest = {
@@ -120,6 +121,14 @@ function mapProfile(profile: ApiProfile): MatchProfile {
     annualIncome: formatIncome(profile.income_range),
     interestStatus: mapInterestStatus(profile.interest_status),
     shortlisted: profile.is_shortlisted,
+    business: profile.business
+      ? {
+          id: profile.business.id,
+          name: profile.business.business_name,
+          logoUrl: profile.business.logo_url || null,
+          verified: profile.business.verified,
+        }
+      : null,
   };
 }
 

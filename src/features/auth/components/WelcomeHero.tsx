@@ -27,7 +27,7 @@ export function WelcomeHero() {
         ]}
       />
       <View style={styles.mark}>
-        <BrandLogoImage width={152} />
+        <BrandLogoImage width={172} />
       </View>
     </View>
   );

@@ -79,6 +79,8 @@ function AppNavigator() {
         <Stack.Screen name="subscription" options={{ headerShown: true, title: 'Membership' }} />
         <Stack.Screen name="notifications" options={{ headerShown: true, title: 'Notifications' }} />
         <Stack.Screen name="settings" options={{ headerShown: true, title: 'Settings' }} />
+        <Stack.Screen name="partner" options={{ headerShown: false }} />
+        <Stack.Screen name="businesses" options={{ headerShown: false }} />
       </Stack>
     </NavigationThemeProvider>
   );

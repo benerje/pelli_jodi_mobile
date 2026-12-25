@@ -76,6 +76,8 @@ export function LoginScreen() {
       </View>
 
       <PJButton label="New to PelliJodi? Create a profile" variant="ghost" fullWidth onPress={() => router.push('/register')} />
+      <PJButton label="Partner login" variant="ghost" fullWidth onPress={() => router.push('/partner/login')} />
+      <PJButton label="Register your business" variant="ghost" fullWidth onPress={() => router.push('/partner/register')} />
     </Screen>
   );
 }

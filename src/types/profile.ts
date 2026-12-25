@@ -23,4 +23,5 @@ export interface MatchProfile {
   annualIncome: string;
   interestStatus: InterestStatus;
   shortlisted: boolean;
+  business?: { id: string; name: string; logoUrl: string | null; verified: boolean } | null;
 }

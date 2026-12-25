@@ -56,6 +56,19 @@ export function WelcomeScreen() {
         <PJButton label="I already have an account" variant="outline" fullWidth onPress={() => router.push('/login')} />
       </View>
 
+      <View style={styles.partnerRow}>
+        <PJText variant="caption" tone="secondary" align="center">
+          Are you a marriage bureau or matchmaker?{' '}
+          <PJText variant="caption" weight="semibold" tone="primary" onPress={() => router.push('/partner/login')}>
+            Partner sign in
+          </PJText>
+          {' · '}
+          <PJText variant="caption" weight="semibold" tone="primary" onPress={() => router.push('/partner/register')}>
+            List your business
+          </PJText>
+        </PJText>
+      </View>
+
       <View style={styles.highlights}>
         {HIGHLIGHTS.map(({ icon: Icon, title, description }) => (
           <View key={title} style={styles.highlight}>
@@ -115,5 +128,9 @@ const styles = StyleSheet.create({
   actions: {
     gap: spacing.sm,
     marginTop: spacing.lg,
+  },
+  partnerRow: {
+    marginTop: spacing.lg,
+    paddingHorizontal: spacing.xs,
   },
 });

@@ -5,7 +5,7 @@ import { useTheme } from '@/theme';
 
 const lightWordmark = require('../../../assets/images/pellijodi-logo.png');
 const darkWordmark = require('../../../assets/images/pellijodi-logo-dark.png');
-const WORDMARK_ASPECT = 448 / 465;
+const WORDMARK_ASPECT = 277 / 960;
 
 export type BrandLogoImageProps = {
   width?: number;

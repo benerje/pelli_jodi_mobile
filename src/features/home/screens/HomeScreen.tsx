@@ -5,6 +5,7 @@ import {
   Crown,
   Search,
   Settings,
+  Store,
   TriangleAlert,
   UsersRound,
   type LucideIcon,
@@ -15,6 +16,7 @@ import { Screen } from '@/components/layout/Screen';
 import { BrandLogoImage } from '@/components/ui/BrandLogo';
 import { PJEmptyState } from '@/components/ui/PJEmptyState';
 import { ProfileCardSkeleton } from '@/components/ui/skeletons';
+import { BusinessStoriesRow } from '@/features/businesses/components/BusinessStoriesRow';
 import { PJProfileCard } from '@/components/ui/PJProfileCard';
 import { PJSectionHeader } from '@/components/ui/PJSectionHeader';
 import { PJText } from '@/components/ui/PJText';
@@ -38,6 +40,7 @@ export function HomeScreen() {
     { label: 'Discover', icon: Compass, onPress: () => router.push('/discover') },
     { label: 'Search', icon: Search, onPress: () => router.push('/search') },
     { label: 'Membership', icon: Crown, onPress: () => router.push('/subscription') },
+    { label: 'Businesses', icon: Store, onPress: () => router.push('/businesses') },
   ];
 
   const handleRetry = () => {
@@ -76,7 +79,7 @@ export function HomeScreen() {
       <View style={styles.header}>
         <View style={styles.brandBlock}>
           <View accessibilityRole="header" style={styles.brandLogo}>
-            <BrandLogoImage width={80} />
+            <BrandLogoImage width={112} />
           </View>
           <PJText variant="body" tone="secondary">
             Namaste — here are your latest matches.
@@ -87,6 +90,8 @@ export function HomeScreen() {
           <IconButton icon={Settings} label="Open settings" onPress={() => router.push('/settings')} />
         </View>
       </View>
+
+      <BusinessStoriesRow />
 
       <View style={styles.quickSection}>
         <PJSectionHeader title="Quick actions" />

@@ -30,7 +30,7 @@ export function PartnerProfilePreview({ profile }: { profile: PartnerProfileDeta
       {photos.length > 0 ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photoRow}>
           {photos.map((photo) => (
-            <Image key={photo.id} source={{ uri: photo.thumbnail_url || photo.url }} style={styles.photo} contentFit="cover" transition={150} />
+            <Image key={photo.id} source={{ uri: photo.thumbnail_url || photo.url }} style={styles.photo} contentFit="cover" contentPosition="top" transition={150} />
           ))}
         </ScrollView>
       ) : null}
@@ -83,7 +83,14 @@ export function PartnerProfilePreview({ profile }: { profile: PartnerProfileDeta
         <View style={styles.block}>
           <PJText variant="label">Partner preferences</PJText>
           <Detail label="Age" value={`${profile.preferences.min_age} – ${profile.preferences.max_age}`} />
-          <Detail label="Height" value={profile.preferences.min_height_cm || profile.preferences.max_height_cm ? `${profile.preferences.min_height_cm ?? ''} – ${profile.preferences.max_height_cm ?? ''} cm` : ''} />
+          <Detail
+            label="Height"
+            value={
+              profile.preferences.min_height_cm || profile.preferences.max_height_cm
+                ? `${profile.preferences.min_height_cm ? formatHeight(profile.preferences.min_height_cm) : 'Any'} – ${profile.preferences.max_height_cm ? formatHeight(profile.preferences.max_height_cm) : 'Any'}`
+                : ''
+            }
+          />
           <Detail label="Religions" value={profile.preferences.religions.join(', ')} />
           <Detail label="Communities" value={profile.preferences.communities.join(', ')} />
           <Detail label="Mother tongues" value={profile.preferences.mother_tongues.join(', ')} />

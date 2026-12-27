@@ -163,7 +163,7 @@ export function PartnerPhotoManager({
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
           {photos.map((photo) => (
             <View key={photo.id} style={styles.photoCard}>
-              <Image source={{ uri: photo.thumbnail_url || photo.url }} style={styles.photo} contentFit="cover" transition={150} />
+              <Image source={{ uri: photo.thumbnail_url || photo.url }} style={styles.photo} contentFit="cover" contentPosition="top" transition={150} />
               {photo.is_primary ? (
                 <View style={[styles.badge, { backgroundColor: theme.colors.primary }]}>
                   <PJText variant="caption" weight="bold" tone="inverse">

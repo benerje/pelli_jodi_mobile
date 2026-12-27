@@ -13,6 +13,7 @@ import { PJNotice } from '@/components/ui/PJNotice';
 import { PJText } from '@/components/ui/PJText';
 import { PJTextInput } from '@/components/ui/PJTextInput';
 import { BusinessLogo, StatusPill } from '@/features/partner/components/BusinessIdentity';
+import { HeightField } from '@/features/partner/components/HeightField';
 import { PartnerPhotoManager } from '@/features/partner/components/PartnerPhotoManager';
 import { PartnerProfilePreview } from '@/features/partner/components/PartnerProfilePreview';
 import {
@@ -569,7 +570,12 @@ export function PartnerProfileWizardScreen() {
               maxLength: 10,
               helperText: age != null ? (age >= 18 ? `Age: ${age} years` : `Age ${age} — must be 18+`) : 'Age is calculated automatically.',
             })}
-            {renderField('Height (cm)', 'height_cm', { keyboardType: 'number-pad', maxLength: 3 })}
+            <HeightField
+              value={values.height_cm}
+              onChange={(next) => setValue('height_cm', next, { shouldDirty: true })}
+              required
+              error={errors.height_cm}
+            />
             <Controller
               control={control}
               name="marital_status"
@@ -670,8 +676,20 @@ export function PartnerProfileWizardScreen() {
           <>
             {renderField('Minimum age', 'pref_min_age', { keyboardType: 'number-pad' })}
             {renderField('Maximum age', 'pref_max_age', { keyboardType: 'number-pad' })}
-            {renderField('Minimum height (cm)', 'pref_min_height_cm', { keyboardType: 'number-pad' })}
-            {renderField('Maximum height (cm)', 'pref_max_height_cm', { keyboardType: 'number-pad' })}
+            <HeightField
+              label="Minimum height"
+              optional
+              value={values.pref_min_height_cm}
+              onChange={(next) => setValue('pref_min_height_cm', next, { shouldDirty: true })}
+              error={errors.pref_min_height_cm}
+            />
+            <HeightField
+              label="Maximum height"
+              optional
+              value={values.pref_max_height_cm}
+              onChange={(next) => setValue('pref_max_height_cm', next, { shouldDirty: true })}
+              error={errors.pref_max_height_cm}
+            />
             {renderField('Minimum income (₹)', 'pref_min_income', { keyboardType: 'number-pad' })}
             {renderField('Maximum income (₹)', 'pref_max_income', { keyboardType: 'number-pad' })}
             {renderField('Preferred religions (comma separated)', 'pref_religions', { maxLength: 500 })}
@@ -741,7 +759,7 @@ export function PartnerProfileWizardScreen() {
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.photoRow}>
                   {pendingPhotos.map((photo) => (
                     <View key={photo.key} style={styles.pendingPhoto}>
-                      <Image source={{ uri: photo.uri }} style={styles.pendingImage} contentFit="cover" />
+                      <Image source={{ uri: photo.uri }} style={styles.pendingImage} contentFit="cover" contentPosition="top" />
                       <PJButton
                         label={photo.isPrimary ? 'Primary' : 'Make primary'}
                         variant="ghost"

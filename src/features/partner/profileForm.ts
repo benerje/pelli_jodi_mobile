@@ -411,7 +411,7 @@ export function validateProfile(values: ProfileFormValues): Record<string, strin
   if (values.height_cm.trim()) {
     const height = parseOptionalInt(values.height_cm);
     if (height == null || height < 100 || height > 250) {
-      errors.height_cm = 'Height must be a whole number between 100 and 250 cm.';
+      errors.height_cm = 'Select a valid height.';
     }
   }
 
@@ -450,10 +450,10 @@ export function validateProfile(values: ProfileFormValues): Record<string, strin
   const minHeight = parseOptionalInt(values.pref_min_height_cm);
   const maxHeight = parseOptionalInt(values.pref_max_height_cm);
   if (values.pref_min_height_cm.trim() && (minHeight == null || minHeight < 100 || minHeight > 250)) {
-    errors.pref_min_height_cm = 'Height must be between 100 and 250 cm.';
+    errors.pref_min_height_cm = 'Select a valid minimum height.';
   }
   if (values.pref_max_height_cm.trim() && (maxHeight == null || maxHeight < 100 || maxHeight > 250)) {
-    errors.pref_max_height_cm = 'Height must be between 100 and 250 cm.';
+    errors.pref_max_height_cm = 'Select a valid maximum height.';
   }
   if (!errors.pref_min_height_cm && !errors.pref_max_height_cm && minHeight != null && maxHeight != null && minHeight > maxHeight) {
     errors.pref_max_height_cm = 'Maximum height cannot be less than minimum height.';

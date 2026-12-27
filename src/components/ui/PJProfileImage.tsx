@@ -44,6 +44,7 @@ export function PJProfileImage({
           source={{ uri }}
           style={StyleSheet.absoluteFill}
           contentFit={contentFit}
+          contentPosition="top"
           transition={200}
           recyclingKey={uri}
         />

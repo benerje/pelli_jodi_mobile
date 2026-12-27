@@ -64,7 +64,6 @@ export function PartnerDashboardScreen() {
     { label: 'My profiles', icon: Users, onPress: () => router.push('/partner/profiles') },
     { label: 'Interests', icon: Heart, onPress: () => router.push('/partner/interests') },
     { label: 'Business', icon: Building2, onPress: () => router.push('/partner/business') },
-    { label: 'Plans', icon: Wallet, onPress: () => router.push('/partner/subscription') },
     { label: 'Settings', icon: Settings, onPress: () => router.push('/partner/settings') },
   ];
 

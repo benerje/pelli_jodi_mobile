@@ -1,5 +1,5 @@
-import { PartnerSubscriptionScreen } from '@/features/partner/screens/PartnerSubscriptionScreen';
+import { Redirect } from 'expo-router';
 
 export default function PartnerSubscriptionRoute() {
-  return <PartnerSubscriptionScreen />;
+  return <Redirect href="/partner" />;
 }

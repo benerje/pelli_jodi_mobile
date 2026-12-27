@@ -21,7 +21,6 @@ export default function PartnerLayout() {
       <Stack.Screen name="profiles/[id]" options={{ title: 'Edit Profile' }} />
       <Stack.Screen name="interests" options={{ title: 'Interests & Enquiries' }} />
       <Stack.Screen name="business" options={{ title: 'Business Profile' }} />
-      <Stack.Screen name="subscription" options={{ title: 'Subscription & Plans' }} />
       <Stack.Screen name="settings" options={{ title: 'Partner Settings' }} />
     </Stack>
   );

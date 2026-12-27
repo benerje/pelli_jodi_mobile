@@ -5,7 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { ThemeMode } from '@/theme/theme';
 
 type ThemeState = {
-  /** User preference. `system` follows the device appearance. */
+  /** User preference. Defaults to light; `system` follows the device appearance. */
   mode: ThemeMode;
   setMode: (mode: ThemeMode) => void;
 };
@@ -13,7 +13,7 @@ type ThemeState = {
 export const useThemeStore = create<ThemeState>()(
   persist(
     (set) => ({
-      mode: 'system',
+      mode: 'light',
       setMode: (mode) => set({ mode }),
     }),
     {
